@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار اللغة العربية - الصف الثامن</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette: Pink & Baby Blue */
+            --primary-pink: #FFB6C1;
+            --dark-pink: #FF69B4;
+            --baby-blue: #89CFF0;
+            --dark-blue: #5F9EA0;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --text-color: #2c3e50;
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            max-width: 900px;
+            margin: 0 auto 20px auto;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50px;
+            height: 10px;
+            overflow: hidden;
+            display: none;
+            /* Hidden until start */
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--dark-pink), var(--baby-blue));
+            border-radius: 50px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--glass-bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            display: none;
+            /* Hidden until start */
+            position: relative;
+            min-height: 600px;
+        }
+
+        /* Timer Styles */
+        .timer-badge {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(45deg, var(--dark-pink), var(--primary-pink));
+            color: white;
+            padding: 8px 20px;
+            font-weight: 800;
+            border-radius: 30px;
+            box-shadow: 0 4px 10px rgba(255, 105, 180, 0.3);
+            font-size: 1.1em;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--dark-blue);
+            font-weight: 800;
+            margin-top: 0;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* Sections & Animation */
+        .exam-section {
+            display: none;
+            /* Default hidden */
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+
+        .exam-section.active {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+            animation: fadeInRight 0.6s ease-out;
+        }
+
+        .exam-section.exiting {
+            display: block;
+            position: absolute;
+            top: 40px;
+            left: 40px;
+            right: 40px;
+            opacity: 0;
+            transform: translateX(-50px);
+            pointer-events: none;
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        h2 {
+            color: var(--dark-pink);
+            border-right: 5px solid var(--baby-blue);
+            padding-right: 15px;
+            margin-bottom: 25px;
+            font-size: 1.5em;
+            background: linear-gradient(to left, rgba(137, 207, 240, 0.1), transparent);
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .reading-text {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary-pink);
+            font-style: italic;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .question-box {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            transition: all 0.3s;
+        }
+
+        .question-box.missing-answer {
+            border: 2px solid #ef5350;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            50% {
+                transform: translateX(5px);
+            }
+
+            75% {
+                transform: translateX(-5px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .question-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-color: var(--baby-blue);
+        }
+
+        .question-text {
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 10px;
+            background-color: #f8f9fa;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .options label:hover {
+            background-color: #e3f2fd;
+            border-color: var(--baby-blue);
+        }
+
+        .options label.selected-opt {
+            background-color: #d1eaed;
+            border-color: var(--dark-blue);
+        }
+
+        input[type="radio"] {
+            accent-color: var(--dark-pink);
+            transform: scale(1.2);
+            margin-left: 10px;
+        }
+
+        /* Navigation Buttons */
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .nav-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.next {
+            background: linear-gradient(45deg, var(--baby-blue), var(--dark-blue));
+            color: white;
+            box-shadow: 0 5px 15px rgba(95, 158, 160, 0.3);
+        }
+
+        .nav-btn.prev {
+            background: #e0e0e0;
+            color: #555;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Start Overlay */
+        #start-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        #start-overlay h1 {
+            font-size: 3.5em;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        #start-btn {
+            padding: 20px 60px;
+            font-size: 1.8em;
+            background: #fff;
+            color: var(--dark-pink);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 800;
+            transition: transform 0.3s;
+        }
+
+        #start-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Text Area Validation */
+        #essay-textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1.1em;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        #essay-textarea:focus {
+            outline: none;
+            border-color: var(--baby-blue);
+        }
+
+        .error-text {
+            color: var(--dark-pink);
+            font-weight: bold;
+        }
+
+        .success-text {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        /* Result Modal */
+        #result-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            z-index: 3000;
+            width: 90%;
+            max-width: 600px;
+            /* Wider for details */
+            border: 4px solid var(--baby-blue);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--baby-blue), var(--dark-blue));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            font-weight: 800;
+            margin: 10px auto;
+            position: relative;
+        }
+
+        .mistake-item {
+            background: #fff5f5;
+            border-right: 4px solid #ef5350;
+            padding: 10px;
+            margin-bottom: 10px;
+            text-align: right;
+            border-radius: 5px;
+        }
+
+        .correct-answer-text {
+            color: #2e7d32;
+            font-weight: bold;
+            display: block;
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 2999;
+        }
+
+        /* Toast Notification for Errors */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #ff3333;
+            color: #fff;
+            text-align: center;
+            border-radius: 50px;
+            padding: 16px;
+            position: fixed;
+            z-index: 3001;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 17px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Start Overlay -->
+    <div id="start-overlay">
+        <h1>اختبار اللغة العربية</h1>
+        <p style="color: white; font-size: 1.5em; margin-bottom: 40px;">الصف الثامن - الفترة الأولى</p>
+        <button id="start-btn" onclick="startExam()">ابدأ الاختبار</button>
+    </div>
+
+    <!-- Toast Error -->
+    <div id="toast">يرجى الإجابة على جميع الأسئلة قبل المتابعة!</div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container" id="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container" id="exam-container">
+        <div class="timer-badge" id="timer">50:00</div>
+
+        <!-- Header Info (Visible on all steps) -->
+        <h1 style="font-size: 1.8em;">اختبار اللغة العربية - الصف الثامن</h1>
+        <p class="subtitle">الفترة الدراسية الأولى: الوحدة الأولى والثانية</p>
+
+        <form id="examForm">
+
+            <!-- SECTION 1: Reading -->
+            <div class="exam-section active" id="step-1">
+                <h2>أولاً: القراءة والفهم</h2>
+                <div class="reading-text">
+                    "لقد عُني العرب في العصر الجاهلي بتربية أبنائهم، والسمو بهم... وتأخذ هذه التربية شكل وصايا شعرية أو
+                    نثرية يحدمها الآباء إلى الأبناء، بعد أن بلوا الحياة وخبروها..."
+                </div>
+
+                <div class="question-box" data-correct="b">
+                    <div class="question-text">1. الفكرة الرئيسة التي تعبر عن مضمون الفقرة السابقة هي:</div>
+                    <div class="options">
+                        <label><input type="radio" name="q1" value="a" onclick="selectOption(this)"> الشعر الجاهلي هو
+                            أفضل أنواع الشعر.</label>
+                        <label><input type="radio" name="q1" value="b" onclick="selectOption(this)"> اهتمام العرب بتربية
+                            أبنائهم ونقل خبراتهم عبر الوصايا.</label>
+                        <label><input type="radio" name="q1" value="c" onclick="selectOption(this)"> تفضيل العرب للنثر
+                            على الشعر.</label>
+                    </div>
+                </div>
+
+                <div class="question-box" data-correct="c">
+                    <div class="question-text">2. علل: حرص الآباء العرب على تقديم الوصايا لأبنائهم:</div>
+                    <div class="options">
+                        <label><input type="radio" name="q2" value="a" onclick="selectOption(this)"> لقضاء وقت
+                            الفراغ.</label>
+                        <label><input type="radio" name="q2" value="b" onclick="selectOption(this)"> للتباهي
+                            بالفصاحة.</label>
+                        <label><input type="radio" name="q2" value="c" onclick="selectOption(this)"> ليظهروا بصورة الرجل
+                            الكريم وينقلوا خبرات الحياة.</label>
+                    </div>
+                </div>
+
+                <div class="question-box" data-correct="b">
+                    <div class="question-text">3. علاقة جملة "ليظهر كل واحد من هؤلاء الأبناء..." بما قبلها:</div>
+                    <div class="options">
+                        <label><input type="radio" name="q3" value="a" onclick="selectOption(this)"> نتيجة.</label>
+                        <label><input type="radio" name="q3" value="b" onclick="selectOption(this)"> تعليل.</label>
+                        <label><input type="radio" name="q3" value="c" onclick="selectOption(this)"> تفصيل.</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: Vocabulary -->
+            <div class="exam-section" id="step-2">
+                <h2>ثانياً: الثروة اللغوية</h2>
+                <div class="question-box" data-correct="a">
+                    <div class="question-text">4. مرادف كلمة (هوناً) في قوله تعالى ﴿يَمْشُونَ عَلَى الْأَرْضِ هَوْنًا﴾:
+                    </div>
+                    <div class="options">
+                        <label><input type="radio" name="q4" value="a" onclick="selectOption(this)"> سكينةً
+                            ووقاراً.</label>
+                        <label><input type="radio" name="q4" value="b" onclick="selectOption(this)"> ضعفاً
+                            وهواناً.</label>
+                        <label><input type="radio" name="q4" value="c" onclick="selectOption(this)"> سرعةً
+                            وعجلة.</label>
+                    </div>
+                </div>
+                <div class="question-box" data-correct="c">
+                    <div class="question-text">5. معنى كلمة (غراماً) في قوله تعالى ﴿إِنَّ عَذَابَهَا كَانَ غَرَامًا﴾:
+                    </div>
+                    <div class="options">
+                        <label><input type="radio" name="q5" value="a" onclick="selectOption(this)"> حباً
+                            شديداً.</label>
+                        <label><input type="radio" name="q5" value="b" onclick="selectOption(this)"> مؤقتاً.</label>
+                        <label><input type="radio" name="q5" value="c" onclick="selectOption(this)"> لازماً
+                            دائماً.</label>
+                    </div>
+                </div>
+                <div class="question-box" data-correct="a">
+                    <div class="question-text">6. مفرد كلمة (جعاب):</div>
+                    <div class="options">
+                        <label><input type="radio" name="q6" value="a" onclick="selectOption(this)"> جعبة.</label>
+                        <label><input type="radio" name="q6" value="b" onclick="selectOption(this)"> جاعب.</label>
+                        <label><input type="radio" name="q6" value="c" onclick="selectOption(this)"> جيعب.</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: Taste -->
+            <div class="exam-section" id="step-3">
+                <h2>ثالثاً: التذوق الفني</h2>
+                <div class="question-box" data-correct="b">
+                    <div class="question-text">7. نوع الطباق في قوله تعالى: ﴿قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ
+                        وَالَّذِينَ لَا يَعْلَمُونَ﴾:</div>
+                    <div class="options">
+                        <label><input type="radio" name="q7" value="a" onclick="selectOption(this)"> طباق إيجاب.</label>
+                        <label><input type="radio" name="q7" value="b" onclick="selectOption(this)"> طباق سلب.</label>
+                        <label><input type="radio" name="q7" value="c" onclick="selectOption(this)"> مقابلة.</label>
+                    </div>
+                </div>
+                <div class="question-box" data-correct="a">
+                    <div class="question-text">8. الأثر المعنوي للطباق في جملة "لا فرق بين غني و فقير إلا بالتقوى":
+                    </div>
+                    <div class="options">
+                        <label><input type="radio" name="q8" value="a" onclick="selectOption(this)"> يبرز المعنى ويوضحه
+                            ويؤكد الشمول.</label>
+                        <label><input type="radio" name="q8" value="b" onclick="selectOption(this)"> يعطي جرساً
+                            موسيقياً.</label>
+                        <label><input type="radio" name="q8" value="c" onclick="selectOption(this)"> يضعف
+                            المعنى.</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: Grammar -->
+            <div class="exam-section" id="step-4">
+                <h2>رابعاً: السلامة اللغوية</h2>
+                <div class="question-box" data-correct="b">
+                    <div class="question-text">9. في جملة "أين المفر؟"، تقدم الخبر على المبتدأ وجوباً لأن:</div>
+                    <div class="options">
+                        <label><input type="radio" name="q9" value="a" onclick="selectOption(this)"> الخبر شبه جملة
+                            والمبتدأ نكرة.</label>
+                        <label><input type="radio" name="q9" value="b" onclick="selectOption(this)"> الخبر من الأسماء
+                            التي لها الصدارة (استفهام).</label>
+                        <label><input type="radio" name="q9" value="c" onclick="selectOption(this)"> المبتدأ اتصل به
+                            ضمير يعود على الخبر.</label>
+                    </div>
+                </div>
+                <div class="question-box" data-correct="c">
+                    <div class="question-text">10. "هؤلاء الطلاب مجتهدون". الاسم المبني في الجملة هو:</div>
+                    <div class="options">
+                        <label><input type="radio" name="q10" value="a" onclick="selectOption(this)"> الطلاب (معرف
+                            بأل).</label>
+                        <label><input type="radio" name="q10" value="b" onclick="selectOption(this)"> مجتهدون
+                            (خبر).</label>
+                        <label><input type="radio" name="q10" value="c" onclick="selectOption(this)"> هؤلاء (اسم
+                            إشارة).</label>
+                    </div>
+                </div>
+                <div class="question-box" data-correct="a">
+                    <div class="question-text">11. التصويب الصحيح للجملة: "ما ناجحاً إلا المجتهد":</div>
+                    <div class="options">
+                        <label><input type="radio" name="q11" value="a" onclick="selectOption(this)"> ما ناجحٌ إلا
+                            المجتهدُ.</label>
+                        <label><input type="radio" name="q11" value="b" onclick="selectOption(this)"> ما ناجحٍ إلا
+                            المجتهدِ.</label>
+                        <label><input type="radio" name="q11" value="c" onclick="selectOption(this)"> ما ناجحاً إلا
+                            المجتهدَ.</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 5: Spelling -->
+            <div class="exam-section" id="step-5">
+                <h2>خامساً: الرسم الهجائي</h2>
+                <div class="question-box" data-correct="b">
+                    <div class="question-text">12. المؤمن لا ييأس من رحمة الله، فـ ....... خير من التشاؤم.</div>
+                    <div class="options">
+                        <label><input type="radio" name="q12" value="a" onclick="selectOption(this)"> التفائل.</label>
+                        <label><input type="radio" name="q12" value="b" onclick="selectOption(this)"> التفاؤل.</label>
+                        <label><input type="radio" name="q12" value="c" onclick="selectOption(this)"> التفائول.</label>
+                    </div>
+                </div>
+                <div class="question-box" data-correct="a">
+                    <div class="question-text">13. عند دخول همزة الاستفهام على الفعل (أكرم)، تكتب:</div>
+                    <div class="options">
+                        <label><input type="radio" name="q13" value="a" onclick="selectOption(this)"> أأكرم...؟ (على
+                            ألف).</label>
+                        <label><input type="radio" name="q13" value="b" onclick="selectOption(this)"> أؤكرم...؟ (على
+                            واو).</label>
+                        <label><input type="radio" name="q13" value="c" onclick="selectOption(this)"> آئكرم...؟ (على
+                            نبرة).</label>
+                    </div>
+                </div>
+                <div class="question-box" data-correct="b">
+                    <div class="question-text">14. حذفت الألف من كلمة (مِمَّ) في جملة "مِمَّ يتكون الجهاز؟" لأنها:</div>
+                    <div class="options">
+                        <label><input type="radio" name="q14" value="a" onclick="selectOption(this)"> ما الموصولة سبقت
+                            بحرف جر.</label>
+                        <label><input type="radio" name="q14" value="b" onclick="selectOption(this)"> ما الاستفهامية
+                            سبقت بحرف جر.</label>
+                        <label><input type="radio" name="q14" value="c" onclick="selectOption(this)"> للتخفيف
+                            فقط.</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 6: Expression -->
+            <div class="exam-section" id="step-6">
+                <h2>سادساً: التعبير (تقييم ذاتي)</h2>
+                <div class="question-box" id="essay-box">
+                    <div class="question-text">اكتب 3 فقرات عن "فضل الوطن وواجبنا نحوه":</div>
+                    <p style="font-size: 0.9em; color: #666;">* يجب أن يكون النص باللغة العربية فقط، وألا يقل عن 100
+                        حرف.</p>
+
+                    <textarea id="essay-textarea" placeholder="اكتب موضوعك هنا... (اللغة العربية فقط)"></textarea>
+                    <div id="essay-feedback"></div>
+                    <div style="margin-top: 15px; text-align: left;"><span id="char-count" style="color:#888;">0
+                            حرف</span></div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="nav-controls">
+                <button type="button" class="nav-btn prev" id="prevBtn" onclick="changeStep(-1)"
+                    disabled>السابق</button>
+                <button type="button" class="nav-btn next" id="nextBtn" onclick="changeStep(1)">التالي</button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Result Modal -->
+    <div class="modal-overlay" id="overlay"></div>
+    <div id="result-modal">
+        <h2 style="color:var(--dark-blue);">نتيجة الاختبار</h2>
+        <div class="score-circle" id="score-circle">0%</div>
+        <p id="result-text" style="font-size: 1.2em; margin: 10px 0; font-weight:bold;"></p>
+
+        <div style="text-align: right; margin-top:20px;">
+            <h3 style="border-bottom: 2px solid #ddd; padding-bottom: 5px;">تفاصيل الإجابات:</h3>
+            <div id="mistakes-log"
+                style="background: #fdfdfd; padding: 10px; border-radius: 10px; margin-top: 10px; max-height: 200px; overflow-y: auto;">
+            </div>
+        </div>
+
+        <button class="submit-btn"
+            style="width:100%; padding: 15px; border-radius:15px; background:var(--dark-blue); color:white; border:none; cursor:pointer; margin-top:20px;"
+            onclick="closeModal()">إغلاق</button>
+    </div>
+
+    <script>
+        // --- State Management ---
+        let currentStep = 1;
+        const totalSteps = 6;
+
+        // --- Styles Helpers ---
+        function selectOption(radio) {
+            // Remove active style from all labels in this question
+            const qBox = radio.closest('.question-box');
+            qBox.classList.remove('missing-answer'); // Clear error state
+            qBox.querySelectorAll('label').forEach(l => l.classList.remove('selected-opt'));
+            // Add to selected
+            radio.parentElement.classList.add('selected-opt');
+        }
+
+        // --- Start & Timer ---
+        function startExam() {
+            document.getElementById('start-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('start-overlay').style.display = 'none';
+                document.getElementById('exam-container').style.display = 'block';
+                document.getElementById('progress-container').style.display = 'block';
+                updateProgress();
+                startTimer();
+            }, 500);
+        }
+
+        let timeRemaining = 50 * 60;
+        const timerElement = document.getElementById('timer');
+        let countdownInterval;
+
+        function startTimer() {
+            countdownInterval = setInterval(() => {
+                const minutes = Math.floor(timeRemaining / 60);
+                let seconds = timeRemaining % 60;
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+                timerElement.textContent = `${minutes}:${seconds}`;
+
+                if (timeRemaining > 0) {
+                    timeRemaining--;
+                    if (timeRemaining < 300) timerElement.style.background = 'linear-gradient(45deg, #e74c3c, #cb4335)';
+                } else {
+                    clearInterval(countdownInterval);
+                    submitExam();
+                    alert("انتهى الوقت!");
+                }
+            }, 1000);
+        }
+
+        // --- Navigation & Validation ---
+        function changeStep(n) {
+            const currentSection = document.getElementById(`step-${currentStep}`);
+
+            // Validate before moving NEXT
+            if (n === 1 && currentStep < totalSteps) {
+                // Only validate questions if we are moving forward and not text area yet
+                const questions = currentSection.querySelectorAll('.question-box');
+                let allAnswered = true;
+
+                questions.forEach(q => {
+                    const checked = q.querySelector('input[type="radio"]:checked');
+                    if (!checked) {
+                        allAnswered = false;
+                        q.classList.add('missing-answer');
+                    }
+                });
+
+                if (!allAnswered) {
+                    showToast("يرجى الإجابة على جميع الأسئلة قبل المتابعة!");
+                    return; // Stop navigation
+                }
+            }
+
+            // If Submission (Step 6 -> Next)
+            if (currentStep === totalSteps && n === 1) {
+                submitExam();
+                return;
+            }
+
+            // Animate Exit
+            currentSection.classList.add('exiting');
+            currentSection.classList.remove('active');
+
+            setTimeout(() => {
+                currentSection.classList.remove('exiting');
+                currentSection.style.display = 'none';
+
+                // Update Step
+                currentStep += n;
+
+                // Clamp
+                if (currentStep < 1) currentStep = 1;
+                if (currentStep > totalSteps) currentStep = totalSteps;
+
+                // Show New
+                const newSection = document.getElementById(`step-${currentStep}`);
+                newSection.style.display = 'block';
+                newSection.classList.add('active');
+
+                updateControls();
+                updateProgress();
+            }, 400);
+        }
+
+        function showToast(msg) {
+            const x = document.getElementById("toast");
+            x.textContent = msg;
+            x.className = "show";
+            setTimeout(function () { x.className = x.className.replace("show", ""); }, 3000);
+        }
+
+        function updateControls() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            prevBtn.disabled = currentStep === 1;
+            prevBtn.style.opacity = currentStep === 1 ? '0.5' : '1';
+
+            if (currentStep === totalSteps) {
+                nextBtn.textContent = "تسليم الامتحان";
+                nextBtn.style.background = "linear-gradient(45deg, #27ae60, #2ecc71)";
+            } else {
+                nextBtn.textContent = "التالي";
+                nextBtn.style.background = "";
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentStep) / totalSteps) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+
+
+        // --- Validation Logic ---
+        const essayTextarea = document.getElementById('essay-textarea');
+        const essayFeedback = document.getElementById('essay-feedback');
+        const charCount = document.getElementById('char-count');
+        const arabicRegex = /^[\u0600-\u06FF\s0-9.,!?"'()\-]*$/;
+
+        essayTextarea.addEventListener('input', () => {
+            const text = essayTextarea.value;
+            const length = text.length;
+            charCount.textContent = `${length} حرف`;
+
+            if (!arabicRegex.test(text) && length > 0) {
+                essayFeedback.textContent = "خطأ: مسموح فقط باللغة العربية!";
+                essayFeedback.className = "error-text";
+                essayTextarea.style.borderColor = "#ef5350";
+            } else if (length < 100 && length > 0) {
+                essayFeedback.textContent = `يجب كتابة 100 حرف على الأقل. (المتبقي: ${100 - length})`;
+                essayFeedback.className = "error-text";
+                essayTextarea.style.borderColor = "#FFB6C1";
+            } else if (length >= 100) {
+                essayFeedback.textContent = "ممتاز! النص مستوفٍ للشروط.";
+                essayFeedback.className = "success-text";
+                essayTextarea.style.borderColor = "#27ae60";
+            } else {
+                essayFeedback.textContent = "";
+                essayTextarea.style.borderColor = "#eee";
+            }
+        });
+
+        // --- Submission Logic ---
+        function submitExam() {
+            // Validate Expression
+            const text = essayTextarea.value;
+            const isArabic = arabicRegex.test(text);
+
+            if (!isArabic || text.length < 100) {
+                showToast("يرجى مراجعة شروط سؤال التعبير!");
+                // Show Result Modal with Error
+                document.getElementById('score-circle').textContent = "!";
+                document.getElementById('score-circle').style.background = "#ef5350";
+                document.getElementById('result-text').textContent = "يرجى تصحيح سؤال التعبير قبل التسليم:";
+                let reason = !isArabic ? "أحرف غير عربية" : "النص قصير جداً";
+                document.getElementById('mistakes-log').innerHTML = `<p style="color:red; text-align:center;">${reason}</p>`;
+                document.getElementById('overlay').style.display = 'block';
+                document.getElementById('result-modal').style.display = 'block';
+                return;
+            }
+
+            // Calculate Score
+            clearInterval(countdownInterval);
+            const questions = document.querySelectorAll('.question-box');
+            let score = 0;
+            let totalQuestions = 0;
+            let mistakesHtml = "";
+
+            questions.forEach((q, index) => {
+                if (q.id === 'essay-box') return;
+
+                totalQuestions++;
+                const correctAnswerCode = q.getAttribute('data-correct'); // 'a', 'b', or 'c'
+                const selectedOption = q.querySelector('input[type="radio"]:checked');
+                const qText = q.querySelector('.question-text').textContent;
+
+                // Find text of correct answer
+                const correctLabel = q.querySelector(`input[value="${correctAnswerCode}"]`).parentElement;
+                const correctAnswerText = correctLabel.innerText.trim();
+
+                if (selectedOption && selectedOption.value === correctAnswerCode) {
+                    score++;
+                } else {
+                    // Mistake Logic
+                    mistakesHtml += `
+                     <div class="mistake-item">
+                        <div style="font-weight:bold; margin-bottom:5px;">سؤال ${index + 1}: خطأ</div>
+                        <span class="correct-answer-text">الإجابة الصحيحة: ${correctAnswerText}</span>
+                     </div>`;
+                }
+            });
+
+            const percentage = Math.round((score / totalQuestions) * 100);
+            document.getElementById('score-circle').textContent = `${percentage}%`;
+            document.getElementById('score-circle').style.background = "linear-gradient(45deg, var(--baby-blue), var(--dark-blue))";
+
+            let msg = percentage >= 50 ? "أحسنت! أكملت الاختبار." : "حاول مرة أخرى.";
+            document.getElementById('result-text').textContent = msg;
+
+            if (mistakesHtml !== "") {
+                document.getElementById('mistakes-log').innerHTML = mistakesHtml;
+            } else {
+                document.getElementById('mistakes-log').innerHTML = '<p style="text-align:center; color:#27ae60;">إجابات كاملة! ممتاز.</p>';
+            }
+
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('result-modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('result-modal').style.display = 'none';
+        }
+
+        // Initialize state
+        updateControls();
+    </script>
+
+</body>
+
+</html>
